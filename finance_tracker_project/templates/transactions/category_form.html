@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Kay-Ace Finance{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="mb-6">
+        <a href="{% url 'category_list' %}" class="inline-flex items-center text-sm text-slate-500 hover:text-slate-700">
+            <span class="material-icons text-sm mr-1">arrow_back</span> Back to categories
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 bg-slate-50">
+            <h1 class="text-xl font-bold text-slate-900">{{ title }}</h1>
+            <p class="text-sm text-slate-500 mt-1">Categorization helps you understand your spending habits.</p>
+        </div>
+
+        <form method="post" class="p-6 space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Category Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}<p class="text-xs text-rose-500 mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Transaction Type</label>
+                {{ form.type }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Icon (Material Icon Name)</label>
+                {{ form.icon }}
+                <p class="text-[10px] text-slate-400 mt-2">
+                    Use any name from <a href="https://fonts.google.com/icons" target="_blank" class="text-blue-600 hover:underline">Google Material Icons</a> (e.g. restaurant, shopping_bag, work).
+                </p>
+            </div>
+
+            <div class="pt-4 flex gap-4">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md">
+                    Create Category
+                </button>
+                <a href="{% url 'category_list' %}" class="px-6 py-3 border border-slate-200 rounded-xl text-slate-600 font-semibold hover:bg-slate-50 transition-all text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

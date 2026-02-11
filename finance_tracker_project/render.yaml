@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: kay-ace-finance
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn finance_tracker.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DJANGO_SETTINGS_MODULE
+        value: finance_tracker.settings
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "*"
+      - key: DATABASE_URL
+        value: "/data/db.sqlite3"
+    disk:
+      name: sqlite-data
+      mountPath: /data
+      sizeGB: 1

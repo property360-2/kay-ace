@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Category - Kay-Ace Finance{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-12">
+    <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm text-center">
+        <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <span class="material-icons text-3xl">delete</span>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900 mb-2">Delete Category?</h1>
+        <p class="text-slate-500 mb-8">
+            Are you sure you want to delete the <span class="font-bold text-slate-900">{{ category.name }}</span> category?
+            {% if category.transactions.exists %}
+            <br><br>
+            <span class="text-rose-600 font-bold block bg-rose-50 p-3 rounded-lg text-sm">
+                CRITICAL: This category has {{ category.transactions.count }} transactions and cannot be deleted until they are moved or removed.
+            </span>
+            {% endif %}
+        </p>
+
+        <form method="post" class="flex flex-col gap-3">
+            {% csrf_token %}
+            {% if not category.transactions.exists %}
+            <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md">
+                Delete Category
+            </button>
+            {% endif %}
+            <a href="{% url 'category_list' %}" class="w-full py-3 text-slate-600 font-semibold hover:bg-slate-50 rounded-xl transition-all border border-transparent">
+                Go Back
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

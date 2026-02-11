@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Kay-Ace Finance{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Financial Overview</h1>
+            <p class="text-slate-500">Track your progress and manage your wealth.</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'transaction_create' %}?type=INCOME" class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition-all shadow-sm">
+                <span class="material-icons text-sm mr-2">add_circle</span> Add Income
+            </a>
+            <a href="{% url 'transaction_create' %}?type=EXPENSE" class="inline-flex items-center px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold transition-all shadow-sm">
+                <span class="material-icons text-sm mr-2">remove_circle</span> Add Expense
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Balance -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
+                    <span class="material-icons">account_balance</span>
+                </div>
+            </div>
+            <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Current Balance</p>
+            <h3 class="text-2xl font-bold text-slate-900 mt-1">${{ current_balance|floatformat:2 }}</h3>
+        </div>
+
+        <!-- Monthly Income -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                    <span class="material-icons">trending_up</span>
+                </div>
+                <span class="text-xs font-semibold px-2 py-1 bg-emerald-50 text-emerald-600 rounded-lg">This Month</span>
+            </div>
+            <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Total Income</p>
+            <h3 class="text-2xl font-bold text-slate-900 mt-1 text-emerald-600">+${{ monthly_income|floatformat:2 }}</h3>
+        </div>
+
+        <!-- Monthly Expense -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-10 h-10 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center">
+                    <span class="material-icons">trending_down</span>
+                </div>
+                <span class="text-xs font-semibold px-2 py-1 bg-rose-50 text-rose-600 rounded-lg">This Month</span>
+            </div>
+            <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Total Expenses</p>
+            <h3 class="text-2xl font-bold text-slate-900 mt-1 text-rose-600">-${{ monthly_expense|floatformat:2 }}</h3>
+        </div>
+
+        <!-- Savings -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
+                    <span class="material-icons">savings</span>
+                </div>
+                <div class="flex items-center text-emerald-600 text-xs font-bold">
+                     {{ savings_rate }}%
+                </div>
+            </div>
+            <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Savings Rate</p>
+            <h3 class="text-2xl font-bold text-slate-900 mt-1">{{ savings_rate }}%</h3>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Recent Transactions -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <h2 class="text-lg font-bold text-slate-900">Recent Transactions</h2>
+                    <a href="{% url 'transaction_list' %}" class="text-sm text-blue-600 hover:underline font-medium">View All</a>
+                </div>
+                <div class="divide-y divide-slate-50">
+                    {% for transaction in recent_transactions %}
+                    <div class="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 {% if transaction.type == 'INCOME' %}bg-emerald-50 text-emerald-600{% else %}bg-slate-100 text-slate-600{% endif %} rounded-xl flex items-center justify-center">
+                                <span class="material-icons">{{ transaction.category.icon }}</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">{{ transaction.category.name }}</p>
+                                <p class="text-xs text-slate-500">{{ transaction.date }} &bull; {{ transaction.description|truncatechars:30 }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-bold {% if transaction.type == 'INCOME' %}text-emerald-600{% else %}text-slate-900{% endif %}">
+                                {% if transaction.type == 'INCOME' %}+{% else %}-{% endif %}${{ transaction.amount|floatformat:2 }}
+                            </p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-12 text-center">
+                        <span class="material-icons text-slate-200 text-4xl mb-2">analytics</span>
+                        <p class="text-slate-500">No transactions recorded yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm h-full">
+                <div class="p-6 border-b border-slate-100">
+                    <h2 class="text-lg font-bold text-slate-900">Expense Breakdown</h2>
+                    <p class="text-xs text-slate-500">Current Month</p>
+                </div>
+                <div class="p-6 space-y-6">
+                    {% for item in category_breakdown %}
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="material-icons text-sm text-slate-400">{{ item.category__icon }}</span>
+                                <span class="text-sm font-medium text-slate-700">{{ item.category__name }}</span>
+                            </div>
+                            <span class="text-sm font-bold text-slate-900">${{ item.total|floatformat:2 }}</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5">
+                            <div class="bg-blue-600 h-1.5 rounded-full" style="width: {% widthratio item.total monthly_expense 100 %}%"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="py-8 text-center">
+                        <p class="text-sm text-slate-400">No data available</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
